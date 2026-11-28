@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1b44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paris ♥">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Paris Trip Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Source+Sans+3:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: each day is a métro line, each stop a station on it. */
+:root{
+  --bg:#f2f3f6;
+  --surface:#ffffff;
+  --ink:#141b2d;
+  --muted:#5d6579;
+  --rule:#dde0e7;
+  --accent:#1f3a8a;
+  --rest-bg:#eef0f4;
+  --late:#f28e42;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1320; --surface:#171c2c; --ink:#e9ecf3; --muted:#9aa3b8; --rule:#2a3146;
+    --accent:#8fa8ff; --rest-bg:#1c2234; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1320; --surface:#171c2c; --ink:#e9ecf3; --muted:#9aa3b8; --rule:#2a3146;
+  --accent:#8fa8ff; --rest-bg:#1c2234; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+header.top{padding:28px 0 8px}
+.eyebrow{font-family:var(--display);font-stretch:80%;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+h1{font-family:var(--display);font-stretch:78%;font-weight:900;font-size:44px;line-height:1;margin:6px 0 8px;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+
+/* sticky line strip */
+nav.lines{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin:14px -16px 8px;border-bottom:1px solid var(--rule)}
+.lines-inner{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.lines-inner::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px 12px 4px 4px;font-weight:600;font-size:14px}
+.pill:focus-visible,.check:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill.today{border-color:var(--ink)}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+
+/* book-ahead */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px;margin:18px 0}
+.panel h2{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:22px;margin:0 0 4px}
+.panel p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.book{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+@media (max-width:560px){.book{grid-template-columns:1fr}}
+.book li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--rule)}
+.book .when{font-size:13px;color:var(--muted)}
+.book a{color:var(--accent)}
+.tips{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.tips li{padding-left:14px;border-left:3px solid var(--accent)}
+
+/* day */
+section.day{margin:34px 0 0;scroll-margin-top:64px}
+.dayhead{display:flex;gap:14px;align-items:center}
+.bignum{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}
+.dayhead h2{font-family:var(--display);font-stretch:80%;font-weight:800;font-size:26px;line-height:1.05;margin:2px 0 0;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 72px}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.chip.late{background:var(--late);border-color:var(--late);color:#1b1206}
+@media (max-width:420px){.chips{margin-left:0}}
+
+ol.stops{list-style:none;margin:14px 0 0;padding:0;position:relative}
+ol.stops::before{content:"";position:absolute;left:83px;top:10px;bottom:10px;width:6px;border-radius:3px;background:var(--line)}
+.stop{display:grid;grid-template-columns:62px 30px 1fr auto;gap:0 10px;align-items:start;padding:7px 0;position:relative}
+.t{font-family:var(--display);font-stretch:85%;font-weight:700;font-size:15px;text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.st{width:18px;height:18px;border-radius:50%;background:var(--surface);border:4px solid var(--line);margin:3px 0 0 6px;position:relative;z-index:1}
+.stop.go .st{width:12px;height:12px;border-width:3px;margin:6px 0 0 9px}
+.body{min-width:0}
+.what{font-weight:700}
+.note{color:var(--muted);font-size:14px;margin-top:1px}
+.stop.go .what{font-weight:600;font-style:italic;color:var(--muted)}
+.stop.go .t{color:var(--muted);font-weight:600}
+.stop.rest .body,.stop.eat .body{background:var(--rest-bg);border-radius:8px;padding:6px 10px;margin:-4px 0}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.friends{background:var(--ink);color:var(--bg)}
+.tag.shop{border:1px solid var(--ink)}
+.tag.book{border:1px dashed var(--muted);color:var(--muted)}
+.tag.late{background:var(--late);color:#1b1206}
+.tag.now{background:#e2231a;color:#fff}
+.stop.now .what{color:var(--ink)}
+.stop.now .st{background:var(--line)}
+.check{appearance:none;width:22px;height:22px;border:2px solid var(--rule);border-radius:6px;margin:2px 0 0;cursor:pointer;background:var(--surface)}
+.check:checked{background:var(--line);border-color:var(--line)}
+.check:checked::after{content:"";display:block;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(6px,2px) rotate(45deg)}
+.stop.done .what,.stop.done .note{opacity:.45;text-decoration:line-through}
+
+.surprise .body{border:2px dashed var(--line);border-radius:10px;padding:8px 10px;margin:-4px 0;background:var(--surface)}
+.reveal{margin-top:8px;font:inherit;font-size:13px;font-weight:700;background:none;border:1px solid var(--rule);border-radius:6px;padding:3px 10px;color:var(--muted);cursor:pointer}
+.secret{margin-top:8px;font-size:14px}
+.secret[hidden]{display:none}
+
+/* walk viewer + day memory */
+.dayhead .viz{margin-left:auto;flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--line);border:0;border-radius:999px;padding:9px 16px 9px 13px;cursor:pointer;text-shadow:0 1px 0 #0003}
+.dayhead .viz:hover{filter:brightness(1.08)}
+.dayhead .viz svg{width:14px;height:14px;fill:currentColor}
+@media (max-width:560px){.dayhead{flex-wrap:wrap}.dayhead .viz{margin-left:72px}}
+@media (max-width:420px){.dayhead .viz{margin-left:0}}
+.memory{margin:14px 0 0 72px;border:2px dashed var(--rule);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.memory b{display:block;font-family:var(--display);font-stretch:85%;font-size:16px;color:var(--ink)}
+.memory .open{display:none;margin-left:auto;font:inherit;font-weight:700;font-size:14px;color:#fff;background:var(--line);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;text-shadow:0 1px 0 #0003}
+.memory.on{border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.memory.on .open{display:inline-block}
+#memv{position:fixed;inset:0;z-index:65;background:#14101a;color:#f3e7c6;display:flex;flex-direction:column}
+#memv[hidden]{display:none}
+#memv header{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px))}
+#memv header div{flex:1;min-width:0}
+#memv header small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c9a24a}
+#memv header b{display:block;font:italic 600 18px "Playfair Display",Georgia,serif;color:#f2c66d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#memv header button{font:inherit;font-size:13px;font-weight:600;color:#f3e7c6;background:#ffffff1f;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+#mempages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#mempages::-webkit-scrollbar{display:none}
+.mpg{flex:0 0 100%;scroll-snap-align:center;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:4px 0 12px}
+.mpg img{width:min(100%,560px);height:auto;display:block;border-radius:6px;box-shadow:0 12px 40px #000a;cursor:zoom-in}
+.mpg.z{justify-content:flex-start}.mpg.z img{width:200%;max-width:none;cursor:zoom-out}
+#memv .pager{padding-top:2px}
+#memv .hint{text-align:center;font-size:12px;color:#9b93a8;margin:0 0 4px}
+.memory .unl{display:none}.memory.on .unl{display:inline}.memory.on .lock{display:none}
+@media (max-width:420px){.memory{margin-left:0}}
+#viewer{position:fixed;inset:0;z-index:50;background:#07091e;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+#viewer header{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));color:#e9ecf3;font-size:14px}
+#viewer header b{font-family:var(--display);font-stretch:85%;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewer header a,#viewer header button{font:inherit;font-size:13px;font-weight:600;color:#e9ecf3;background:#ffffff1f;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.vload[hidden]{display:none!important}
+.vload{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#f2c66d;font:italic 600 22px "Playfair Display",Georgia,serif;z-index:1}
+#viewer iframe{flex:1;width:100%;border:0;background:#07091e;min-height:0}
+/* camera */
+.act{display:flex;align-items:center;gap:8px;margin-top:-4px}
+.cam{position:relative;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--line);display:grid;place-items:center;cursor:pointer;padding:0}
+.cam svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cam.has{background:var(--line);color:#fff}
+.cam .n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font:700 11px/18px var(--body);text-align:center;padding:0 4px;font-variant-numeric:tabular-nums}
+.act .check{margin-top:0}
+.cam.wide{display:flex;align-items:center;gap:8px;width:auto;height:auto;border-radius:999px;padding:9px 16px 9px 12px;margin:14px 0 0 72px;font:600 14px var(--body);color:var(--ink);border-color:var(--line)}
+.cam.wide.has{color:#fff}
+.cam.wide .n{top:-8px;right:-4px}
+@media (max-width:420px){.cam.wide{margin-left:0}}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+#sheet{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+.sheetbox{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:4px solid var(--line)}
+.sheetbox h3{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:20px;margin:0}
+.sheetbox .sub{color:var(--muted);font-size:13px;margin:2px 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:12px;background:var(--line);color:#fff;font-weight:700;cursor:pointer;text-align:center;text-shadow:0 1px 0 #0003}
+.opt svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.opt.alt{grid-column:1/-1;background:var(--rest-bg);color:var(--ink);text-shadow:none;flex-direction:row;justify-content:center;padding:10px}
+.opt.alt svg{width:20px;height:20px}
+.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--rest-bg)}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.th .vid{position:absolute;left:5px;bottom:5px;font-size:11px;font-weight:700;color:#fff;background:#000a;border-radius:6px;padding:1px 6px}
+.sheetbox .close{float:right;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--rest-bg);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.warn{color:var(--late);font-size:13px;margin:6px 0 0}
+.bookpanel{border:2px solid var(--ink);background:linear-gradient(135deg,#14306b,#0c1b44);color:#f3e7c6;border-radius:16px;padding:20px;margin:40px 0 0}
+.bookpanel h2{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:28px;margin:0 0 4px;color:#f2c66d}
+.bookpanel p{margin:0 0 12px;color:#d9dcec;font-size:15px}
+.bar{height:6px;border-radius:3px;background:#ffffff26;overflow:hidden;margin:0 0 6px}
+.bar i{display:block;height:100%;background:#f2c66d}
+.bookpanel .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bookpanel button{font:inherit;font-weight:700;font-size:15px;border-radius:999px;border:0;padding:10px 20px;cursor:pointer;background:#f2c66d;color:#1a1530}
+.bookpanel button[disabled]{background:#ffffff26;color:#b9bdd6;cursor:not-allowed}
+.bookpanel a{color:#f2c66d;font-size:14px;cursor:pointer;text-decoration:underline}
+.bookpanel small{color:#aab0cf;font-size:13px}
+#book{position:fixed;inset:0;z-index:70;background:#070b1f;display:flex;flex-direction:column;color:#241a14}
+#book[hidden]{display:none}
+#book .bar2{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));color:#e9ecf3;font-size:14px}
+#book .bar2 b{flex:1;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;font-size:17px;color:#f2c66d}
+#book .bar2 button{font:inherit;font-size:13px;font-weight:600;color:#e9ecf3;background:#ffffff1f;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+#pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:6px 14px 14px;min-width:0}
+.paper{width:min(520px,100%);height:100%;max-height:760px;background:#f6efdc;border-radius:6px;box-shadow:0 18px 50px #000a,inset 0 0 0 1px #d9c9a0,inset 0 0 60px #e4d4a8;padding:18px;overflow:auto;position:relative;display:flex;flex-direction:column;gap:14px}
+.paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#0003,transparent);pointer-events:none}
+.plaque{background:#14438a;color:#fff;border-radius:8px;padding:5px;box-shadow:0 2px 0 #0a2757}
+.plaque div{border:2px solid #fff;border-radius:5px;padding:8px 12px;text-align:center}
+.plaque small{display:block;font:600 11px/1 var(--display);font-stretch:85%;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+.plaque b{display:block;font:800 21px/1.1 var(--display);font-stretch:80%;letter-spacing:.05em;text-transform:uppercase;margin-top:5px;text-wrap:balance}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.snap{background:#fffdf6;padding:7px 7px 9px;box-shadow:0 5px 14px #0003;position:relative;transform:rotate(var(--r,-1.2deg))}
+.snap:nth-child(even){--r:1.4deg}
+.snap::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:16px;margin-left:-27px;background:#e8c9a066;transform:rotate(-3deg)}
+.snap img,.snap video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#222}
+.snap span{display:block;font:700 18px/1.05 Caveat,cursive;color:#14438a;margin-top:6px;text-align:center}
+.empty{color:#7a6a4a;font-style:italic;text-align:center;margin:auto 0}
+.cover{background:radial-gradient(120% 90% at 50% 0%,#1f3f8f 0%,#0b1636 60%,#060a1c 100%);color:#f2e3b6;align-items:center;justify-content:center;text-align:center;box-shadow:0 18px 50px #000a,inset 0 0 0 3px #c9a24a,inset 0 0 0 8px #0b1636,inset 0 0 0 9px #c9a24a66}
+.cover h1{font:italic 600 46px/1.02 "Playfair Display",Georgia,serif;margin:6px 0 0;color:#f2c66d;text-wrap:balance}
+.cover p{margin:0;color:#d9d3b8}
+.cover .k{font:600 12px/1 var(--display);font-stretch:85%;letter-spacing:.3em;text-transform:uppercase;color:#c9a24a}
+.cover svg{width:140px;height:auto;margin-bottom:6px}
+.msg{justify-content:center;text-align:center}
+.msg h2{font:italic 600 34px/1.1 "Playfair Display",Georgia,serif;margin:0;color:#14438a}
+.msg p{font:600 23px/1.3 Caveat,cursive;color:#3a2a1c;margin:0}
+.msg .sig{font:700 30px/1 Caveat,cursive;color:#b5475f;text-align:right;margin-top:6px}
+.msg hr{border:0;height:2px;width:60px;background:#c9a24a;margin:4px auto}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;padding:0 0 max(12px,env(safe-area-inset-bottom,0px));color:#c9cde6;font-size:13px;font-variant-numeric:tabular-nums}
+.pager button{font:inherit;font-size:18px;width:42px;height:42px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;cursor:pointer}
+footer{margin-top:44px;color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">29 Nov – 6 Dec 2026 · base: Noisy-le-Grand · RER A</div>
+    <h1>Paris with love ♥</h1>
+    <p class="lede">Each day stays in one part of the city, with a break built in. You'll be home by about 22:00 most nights. Saturday at La Felicità is the one late night. Tick off stops as you go; the ticks are saved on this phone. Each day has a button to watch the walk, and the memory of the day opens once you tick its last stop.</p>
+  </header>
+
+  <nav class="lines" aria-label="Days"><div class="lines-inner" id="strip"></div></nav>
+
+  <div class="panel">
+    <h2>Book before you fly</h2>
+    <p class="sub">Timed slots fill up in December. Tick each one when it's booked.</p>
+    <ul class="book" id="bookings"></ul>
+  </div>
+
+  <div class="panel">
+    <h2>Good to know</h2>
+    <ul class="tips">
+      <li><b>Transport:</b> a Navigo Découverte <i>weekly</i> pass runs Monday to Sunday, which matches 30 Nov – 6 Dec exactly. It covers every zone, including Versailles, Disneyland and the airports. You need a small ID photo for the card. On Sunday 29 Nov, use single tickets in the Île-de-France Mobilités app.</li>
+      <li><b>Daylight:</b> the sun sets around 16:55, so outdoor sights come first and museums and markets later in the day.</li>
+      <li><b>Closed days to remember:</b> Louvre and Galerie Dior close on Tuesdays. Versailles, Orsay and Petit Palais close on Mondays. Every day below avoids these.</li>
+      <li><b>Last trains:</b> check the last RER A to Noisy in the app before you leave La Felicità on Saturday night. Keep a taxi or VTC app ready as a backup.</li>
+    </ul>
+  </div>
+
+  <main id="days"></main>
+
+  <section class="bookpanel" id="bookpanel">
+    <h2>Our travel book</h2>
+    <p id="bookmsg"></p>
+    <div class="bar"><i id="bookbar" style="width:0"></i></div>
+    <small id="bookprog"></small>
+    <div class="row"><button id="bookopen" type="button" disabled>Open our travel book</button><a id="bookprev" role="button" tabindex="0">Preview it now</a></div>
+  </section>
+
+  <div id="memv" hidden role="dialog" aria-modal="true" aria-label="Memories of the day">
+    <header><div><small id="mvsub"></small><b id="mvtitle"></b></div><button id="mvclose" type="button">Close</button></header>
+    <div id="mempages"></div>
+    <p class="hint">Tap a card to zoom · swipe for the next</p>
+    <div class="pager"><button id="mvprev" type="button" aria-label="Previous">‹</button><span id="mvcount"></span><button id="mvnext" type="button" aria-label="Next">›</button></div>
+  </div>
+
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Walk viewer">
+    <header><b id="vtitle"></b><a id="vopen" href="game.html" target="_blank" rel="noopener">Open full screen</a><button id="vclose" type="button">Close</button></header>
+    <div id="vload" class="vload">Getting the walk ready ♥</div>
+    <iframe id="vframe" title="Walk" allow="fullscreen"></iframe>
+  </div>
+
+  <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shtitle">
+    <div class="sheetbox">
+      <button class="close" id="shclose" type="button">Done</button>
+      <h3 id="shtitle"></h3>
+      <p class="sub" id="shsub"></p>
+      <div class="opts">
+        <label class="opt"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take a photo<input class="vh" id="inPhoto" type="file" accept="image/*" capture="environment"></label>
+        <label class="opt"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Record a video<input class="vh" id="inVideo" type="file" accept="video/*" capture="environment"></label>
+        <label class="opt alt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>Add from the gallery<input class="vh" id="inGallery" type="file" accept="image/*,video/*" multiple></label>
+      </div>
+      <p class="warn" id="shwarn" hidden>This browser cannot keep files, so these will be lost when you close the page.</p>
+      <div class="ths" id="shthumbs"></div>
+    </div>
+  </div>
+
+  <div id="book" hidden role="dialog" aria-modal="true" aria-label="Our travel book">
+    <div class="bar2"><b>Our Paris travel book</b><button id="bookclose" type="button">Close</button></div>
+    <div id="pages"></div>
+    <div class="pager"><button id="bprev" type="button" aria-label="Previous page">‹</button><span id="bcount"></span><button id="bnext" type="button" aria-label="Next page">›</button></div>
+  </div>
+
+  <footer>Opening hours and show times change. Check the venue's site or app the evening before.</footer>
+</div>
+
+<script>
+const DAYS = [
+ {id:"sun-29", date:"2026-11-29", num:"29", wd:"Sunday 29 Nov", color:"#e0b400", title:"Islands, Seine and Le Marais", out:"Leave ~14:15", home:"Home ~21:45",
+  stops:[
+   ["12:30","eat","Lunch at home","Easy start on arrival day."],
+   ["14:15","go","RER A → Châtelet–Les Halles","~25 min, then a 10 min walk to Île de la Cité."],
+   ["15:00","see","Sainte-Chapelle","Go first, while daylight lights the stained glass. Closes early in winter.","book"],
+   ["16:00","see","Notre-Dame","Free. A reserved slot skips most of the queue."],
+   ["17:00","see","Seine quays at dusk → Hôtel de Ville","Sunset walk along the river. Hôtel de Ville is lit up for Christmas."],
+   ["18:00","see","Le Marais stroll","Rue des Francs-Bourgeois, Place des Vosges, Rue des Rosiers."],
+   ["19:30","eat","Dinner in Le Marais","Falafel on Rue des Rosiers or a bistro."],
+   ["21:00","go","Past Saint-Eustache and Les Halles → RER A home","Home ~21:45."]
+  ]},
+ {id:"mon-30", date:"2026-11-30", num:"30", wd:"Monday 30 Nov", color:"#e2231a", title:"Arc to Eiffel to Opéra, evening at La Défense", out:"Leave 08:30", home:"Home ~22:15",
+  stops:[
+   ["08:30","go","RER A → Charles de Gaulle–Étoile","Direct, ~35 min."],
+   ["09:15","see","Arc de Triomphe","Photos from the Champs side. Use the underground passage to reach it."],
+   ["09:45","see","Avenue Kléber → Place du Trocadéro","15 min walk. The classic Eiffel Tower view."],
+   ["10:15","see","Pont d'Iéna → Eiffel Tower → Champ-de-Mars","Walk under the tower and down the lawn."],
+   ["11:15","eat","Brunch at Kozy Bosquet","Avenue Bosquet, 10 min from Champ-de-Mars. Sit and recharge."],
+   ["12:30","see","Esplanade des Invalides → Pont Alexandre III","Golden dome, then Paris's prettiest bridge."],
+   ["13:30","see","La Galerie Dior","11 rue François 1er, 5 min from the bridge. Online booking only, ~1h.","book"],
+   ["14:45","see","Champs-Élysées → Place de la Concorde","Walk down the avenue's best stretch."],
+   ["15:30","see","Rue Royale → Place Vendôme → Palais Garnier","Luxury windows on the way."],
+   ["16:30","rest","Coffee break near Opéra","Feet up before the evening."],
+   ["17:15","go","RER A Auber → La Défense","~10 min, no need to go home."],
+   ["17:30","shop","La Défense Christmas market and Grande Arche","One of the biggest markets in the region. Snack here."],
+   ["19:30","friends","Visit your friend in Puteaux","Right next to La Défense."],
+   ["21:30","go","RER A La Défense → Noisy-le-Grand","Direct, home ~22:15."]
+  ]},
+ {id:"tue-01", date:"2026-12-01", num:"1", wd:"Tuesday 1 Dec", color:"#3fae74", title:"Versailles, then a surprise evening", out:"Leave 07:45", home:"Home ~22:30",
+  stops:[
+   ["07:45","go","RER A → Châtelet, RER B one stop to Saint-Michel, RER C → Versailles Château Rive Gauche","~1h15. Check the app for the fastest combination."],
+   ["09:00","see","Palace and Hall of Mirrors","Opens 9:00. A Passport ticket also covers the Trianon.","book"],
+   ["11:15","see","Royal Gardens","Fountains are off in winter but the gardens are free and calm."],
+   ["12:00","see","Grand Trianon and Petit Trianon","These open at noon in winter. The little train saves your legs."],
+   ["13:00","see","Queen's Hamlet","10 min walk past the Petit Trianon."],
+   ["13:45","eat","Lunch","At the Trianon or in town near the station."],
+   ["14:45","go","Train back to Noisy-le-Grand","Home ~16:00."],
+   ["16:00","rest","Rest at home","Shower, nap, get ready."],
+   ["17:00","surprise","Surprise evening","Dress a little nicer than usual. Ready to leave at 17:00 sharp."]
+  ]},
+ {id:"wed-02", date:"2026-12-02", num:"2", wd:"Wednesday 2 Dec", color:"#be418d", title:"Shopping, then Opéra quarter", out:"Leave 10:15", home:"Home ~23:00",
+  stops:[
+   ["09:30","rest","Slow breakfast","No alarm today."],
+   ["10:15","go","RER A → Val d'Europe","~15 min."],
+   ["10:30","shop","Val d'Europe mall and La Vallée Village","Shops open around 10:00. About 3 hours."],
+   ["13:30","eat","Lunch at Val d'Europe",""],
+   ["14:30","rest","Drop bags at home and rest","RER A passes through Noisy on the way back."],
+   ["15:45","go","RER A → Auber","~25 min."],
+   ["16:15","see","Paradox Museum","38 bd des Italiens, near Opéra. ~1h15.","book"],
+   ["17:30","shop","Galeries Lafayette and Printemps","Christmas tree under the dome, free rooftop view, window displays."],
+   ["20:00","friends","Dinner with friends","Home ~23:00."]
+  ]},
+ {id:"thu-03", date:"2026-12-03", num:"3", wd:"Thursday 3 Dec", color:"#62259d", title:"Disneyland Paris", out:"Leave 08:45", home:"After the night show",
+  stops:[
+   ["08:00","eat","Breakfast","Check today's opening time and parade time in the Disney app."],
+   ["08:45","go","RER A → Marne-la-Vallée–Chessy","~20 min."],
+   ["09:30","see","Big Thunder Mountain → Phantom Manor","Do the big rides first, before the queues build."],
+   ["11:00","see","Adventureland: Pirates of the Caribbean",""],
+   ["12:00","eat","Early lunch","Beats the 13:00 rush."],
+   ["13:00","see","Fantasyland and Sleeping Beauty Castle","Don't miss the dragon under the castle."],
+   ["14:30","see","Discoveryland","Hyperspace Mountain, Buzz Lightyear."],
+   ["15:45","rest","Hot chocolate break",""],
+   ["16:30","see","Christmas parade and Main Street","Get a spot 20 min early. Shops and decorations after."],
+   ["18:00","eat","Dinner","In the park or Disney Village."],
+   ["Evening","see","Nighttime show, then RER home","Noisy is only ~25 min away."]
+  ]},
+ {id:"fri-04", date:"2026-12-04", num:"4", wd:"Friday 4 Dec", color:"#f28e42", title:"Louvre, Christmas market and a coffee break", out:"Leave 08:45", home:"Home ~18:30",
+  stops:[
+   ["08:00","eat","Breakfast","After Disney, an easy 08:45 departure."],
+   ["08:45","go","RER A → Châtelet, Line 1 → Palais-Royal–Musée du Louvre","~40 min."],
+   ["09:30","see","Louvre","Denon wing first (Mona Lisa, Winged Victory) before the crowds. ~2h30.","book"],
+   ["12:00","see","Pyramid and Cour Carrée","Photos on the way out."],
+   ["12:30","eat","Lunch near the Louvre","Rue Saint-Honoré or under the arcades of Rue de Rivoli."],
+   ["13:45","shop","Tuileries Christmas market","Chalets, big wheel, mulled wine. Walk through the garden."],
+   ["15:15","go","Walk across Place de la Concorde","~15 min."],
+   ["15:30","rest","Chill coffee and a treat","No museum this afternoon. Find a cosy café near the Champs-Élysées and just sit for a while."],
+   ["16:45","see","Champs-Élysées at dusk","The Christmas lights come on as night falls. Walk up toward the Arc."],
+   ["17:45","go","RER A from Charles de Gaulle–Étoile → Noisy","Direct, home ~18:30."],
+   ["18:30","rest","Quiet evening at home","Early night before Saturday."]
+  ]},
+ {id:"sat-05", date:"2026-12-05", num:"5", wd:"Saturday 5 Dec", color:"#007852", title:"Orsay and Montmartre, night out at La Felicità", out:"Leave 10:00", home:"Home ~01:30", late:true,
+  stops:[
+   ["09:00","rest","Slow start","Tonight is the late one."],
+   ["10:00","go","RER A → Châtelet, then Line 1 + Line 12 to Solférino","~45 min, or walk along the Seine from Châtelet."],
+   ["10:45","see","Musée d'Orsay","Impressionists on the top floor, the giant clock window.","book"],
+   ["12:45","eat","Lunch in Saint-Germain",""],
+   ["14:00","go","Line 12 → Abbesses","Direct, ~20 min."],
+   ["14:30","see","Abbesses → Sacré-Cœur","Take the funicular if you're tired (Navigo works)."],
+   ["15:30","see","Place du Tertre","The painters' square."],
+   ["16:00","see","Dalida bust and Rue de l'Abreuvoir","La Maison Rose is just around the corner."],
+   ["16:30","rest","Café in Montmartre",""],
+   ["17:00","rest","Home to rest and get ready","Pack most bags now, before going out."],
+   ["19:00","go","RER A → Châtelet, Line 14 → Bibliothèque François Mitterrand","~45 min."],
+   ["19:45","friends","Night out at La Felicità with friends","Station F, 5 parvis Alan Turing (13e). Giant Italian food hall with bars. Saturday evenings get busy, so arrive early to get a table together."],
+   ["00:30","late","Head home","Line 14 → Châtelet, then RER A. Check the last train in the app before you leave; a taxi or VTC is the backup."]
+  ]},
+ {id:"sun-06", date:"2026-12-06", num:"6", wd:"Sunday 6 Dec", color:"#4aa8d8", title:"Petit Palais and goodbye", out:"Leave 09:45", home:"Airport 17:00",
+  stops:[
+   ["09:00","eat","Sleep in, then breakfast","Bags are already mostly packed."],
+   ["09:45","go","RER A → Châtelet, Line 1 → Concorde","~40 min."],
+   ["10:30","see","Petit Palais","Built for the 1900 World's Fair. Free permanent collection, with a lovely garden café. ~1h."],
+   ["11:45","eat","Brunch or hot chocolate on Rue de Rivoli","A sweet last stop."],
+   ["13:00","go","Back to Noisy-le-Grand",""],
+   ["14:00","rest","Final packing and check-out",""],
+   ["14:30","rest","Buffer: last walk or rest",""],
+   ["17:00","go","Leave for the airport",""]
+  ]}
+];
+
+/* stops where a photo or video makes sense (index in each day's list) */
+const CAM = {"sun-29":[2,3,4,5,7],"mon-30":[1,2,3,5,6,7,8,11],"tue-01":[1,2,3,4,8],"wed-02":[6,7],"thu-03":[2,3,5,6,8,10],"fri-04":[2,3,5,8],"sat-05":[2,5,6,7,11],"sun-06":[2]};
+const BOOK_MESSAGE = ["Mon amour,","Eight days, one city, and a thousand small moments I would choose again. Paris lit up every corner, but it was you I kept turning around to look at.","Thank you for every wrong turn, every long walk and every laugh on the way home. These pages will fade a little with time. What we found this week will not.","Wherever the next page takes us, I want to turn it with you."];
+const BOOK_SIGN = "Always yours, HH";
+const BOOKINGS = [
+ ["Navigo Découverte weekly pass","Before Mon 30 Nov"],
+ ["Sainte-Chapelle timed ticket","Sun 29 · 15:00"],
+ ["Kozy Bosquet table","Mon 30 · 11:15"],
+ ["La Galerie Dior","Mon 30 · 13:30"],
+ ["Versailles Passport ticket","Tue 1 · 09:00"],
+ ["Paradox Museum","Wed 2 · 16:15"],
+ ["Disneyland tickets and app","Thu 3"],
+ ["Louvre timed ticket","Fri 4 · 09:30 · ticket.louvre.fr"],
+ ["Musée d'Orsay","Sat 5 · 10:45"]
+];
+
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const done = store.get("paris-done") || {};
+const save = () => store.set("paris-done", done);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function today(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return {date:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`, mins:d.getHours()*60+d.getMinutes()};
+}
+const allDone = d => !!done[d.id+"-"+(d.stops.length-1)];
+const toMins = t => /^\d\d:\d\d$/.test(t) ? (+t.slice(0,2))*60 + (+t.slice(3)) : null;
+
+function render(){
+  const now = today();
+  document.getElementById("strip").innerHTML = DAYS.map(d =>
+    `<a class="pill${d.date===now.date?" today":""}" href="#${d.id}"><span class="dot" style="background:${d.color}">${d.num}</span>${esc(d.wd.split(" ")[0].slice(0,3))}</a>`).join("");
+
+  document.getElementById("bookings").innerHTML = BOOKINGS.map((b,i) => {
+    const k = "b"+i;
+    return `<li><input type="checkbox" class="check" id="${k}" style="--line:var(--accent)" ${done[k]?"checked":""}><label for="${k}"><b>${esc(b[0])}</b><div class="when">${esc(b[1])}</div></label></li>`;
+  }).join("");
+
+  document.getElementById("days").innerHTML = DAYS.map((d,di) => {
+    const isToday = d.date === now.date;
+    let nowIdx = -1;
+    if (isToday) d.stops.forEach((s,i) => { const m = toMins(s[0]); if (m!==null && m <= now.mins) nowIdx = i; });
+    const items = d.stops.map((s,i) => {
+      const [t,type,what,note,flag] = s;
+      const k = d.id+"-"+i;
+      let tag = "";
+      if (type==="friends") tag = `<span class="tag friends">Friends</span>`;
+      if (type==="shop") tag = `<span class="tag shop">Shopping</span>`;
+      if (type==="late") tag = `<span class="tag late">Late night</span>`;
+      if (flag==="book") tag += `<span class="tag book">Book ahead</span>`;
+      if (i===nowIdx) tag += `<span class="tag now">Now</span>`;
+      let extra = "";
+      return `<li class="stop ${type}${done[k]?" done":""}${i===nowIdx?" now":""}">
+        <div class="t">${esc(t)}</div><div class="st" aria-hidden="true"></div>
+        <div class="body"><div class="what">${esc(what)}${tag}</div>${note?`<div class="note">${esc(note)}</div>`:""}${extra}</div>
+        <div class="act">${CAM[d.id]&&CAM[d.id].includes(i)?`<button class="cam" type="button" data-k="${k}" data-d="${d.id}" data-i="${i}" aria-label="Photos and videos: ${esc(what)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="n" hidden></span></button>`:""}<input type="checkbox" class="check" aria-label="Done: ${esc(what)}" data-k="${k}" ${done[k]?"checked":""}></div>
+      </li>`;
+    }).join("");
+    return `<section class="day" id="${d.id}" style="--line:${d.color}">
+      <div class="dayhead"><div class="bignum" style="background:${d.color}">${d.num}</div>
+        <div><div class="eyebrow">${esc(d.wd)}${isToday?" · today":""}</div><h2>${esc(d.title)}</h2></div>
+        <button class="viz" type="button" data-n="${di+1}" aria-label="Visualize the walk of ${esc(d.wd)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg>Visualize the walk</button></div>
+      <div class="chips"><span class="chip">${esc(d.out)}</span><span class="chip${d.late?" late":""}">${esc(d.home)}</span></div>
+      <ol class="stops">${items}</ol>
+      <button class="cam wide" type="button" data-k="${d.id}-extra" data-d="${d.id}" data-i="x" aria-label="Add more photos or videos for this day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span class="lbl">Add photos of the day</span><span class="n" hidden></span></button>
+      <div class="memory${allDone(d)?" on":""}" id="mem-${d.id}"><div><b>Memories of the day</b><span class="lock">Tick the last stop to open your 2 memories.</span><span class="unl">Every stop done. Your 2 memories of the day are ready.</span></div><button class="open" type="button" data-n="${di+1}">Open the memories</button></div></section>`;
+  }).join("");
+}
+render();
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (!el.classList.contains("check")) return;
+  const k = el.dataset.k || el.id;
+  done[k] = el.checked; save();
+  const li = el.closest(".stop"); if (li) li.classList.toggle("done", el.checked);
+  const d = DAYS.find(x => k.startsWith(x.id+"-"));
+  if (d) { const m = document.getElementById("mem-"+d.id); if (m) m.classList.toggle("on", allDone(d)); }
+  updateBook();
+});
+
+/* embedded game: walk and memory */
+const GAME_V = "18"; /* bump when the game changes, so phones fetch the new one once and cache it */
+const viewer = document.getElementById("viewer"), vframe = document.getElementById("vframe");
+function openViewer(n, mode){
+  const d = DAYS[n-1], url = "game.html?v="+GAME_V+"&"+mode+"="+n+"#"+mode+"="+n;
+  document.getElementById("vtitle").textContent = (mode==="walk" ? "Walk · " : "Memory · ") + d.wd + " · " + d.title;
+  document.getElementById("vopen").href = "game.html#"+mode+"="+n;
+  const vl = document.getElementById("vload"); vl.hidden = mode !== "walk";
+  vframe.onload = () => { setTimeout(() => { vl.hidden = true; }, 350); try { vframe.contentWindow.postMessage({pwl:"open",mode:mode,n:n},"*"); } catch(e){} };
+  vframe.src = url; viewer.hidden = false; document.body.style.overflow = "hidden";
+}
+function closeViewer(){ viewer.hidden = true; vframe.src = "about:blank"; document.body.style.overflow = ""; }
+const MEMS = {"1":[{"title":"The beginnings","date":"janvier 2026","imgs":["cards/chapitre_01.jpg"]},{"title":"Happy birthday Hassen ♥","date":"19 mars 2026","imgs":["cards/chapitre_02.jpg"]}],"2":[{"title":"A beautiful weekend","date":"12 avr. 2026","imgs":["cards/chapitre_03.jpg"]},{"title":"First date, 2.0","date":"19 avr. 2026","imgs":["cards/chapitre_04.jpg"]}],"3":[{"title":"Happy birthday my love ♥","date":"4 mai 2026","imgs":["cards/chapitre_05.jpg","cards/chapitre_05b.jpg"]},{"title":"Six months of us","date":"17 juil. 2026","imgs":["cards/chapitre_06.jpg"]}],"4":[{"title":"A not-so-Spanish night","date":"26 juil. 2026","imgs":["cards/chapitre_07.jpg"]},{"title":"A very dreamy beach day","date":"28 juil. 2026","imgs":["cards/chapitre_08.jpg"]}],"5":[{"title":"Seven months of us","date":"16 août 2026","imgs":["cards/chapitre_09.jpg"]},{"title":"A night of music","date":"19 août 2026","imgs":["cards/chapitre_10.jpg"]}],"6":[{"title":"Abeer Nehme concert ♪","date":"19 août 2026","imgs":["cards/chapitre_11.jpg"]},{"title":"Eight months of us","date":"17 sept. 2026","imgs":["cards/chapitre_12.jpg"]}],"7":[{"title":"Game night, gratitude edition","date":"30 sept. 2026","imgs":["cards/chapitre_13.jpg"]},{"title":"Nine months of us","date":"17 oct. 2026","imgs":["cards/chapitre_14.jpg"]}],"8":[{"title":"Meeting her parents","date":"24 oct. 2026","imgs":["cards/chapitre_15.jpg"]},{"title":"Our first wedding together","date":"7 nov. 2026","imgs":["cards/chapitre_16.jpg"]}]};
+let mvList = [];
+function openMem(n){
+  const d = DAYS[n-1], ms = MEMS[n] || [], box = document.getElementById("mempages"); box.textContent = ""; mvList = [];
+  ms.forEach((m, i) => m.imgs.forEach((src, j) => {
+    const pg = document.createElement("div"); pg.className = "mpg";
+    const im = document.createElement("img"); im.src = src; im.alt = m.title + ", " + m.date; im.decoding = "async";
+    im.addEventListener("click", () => pg.classList.toggle("z"));
+    pg.appendChild(im); box.appendChild(pg);
+    mvList.push({t: m.title, dt: m.date + (m.imgs.length > 1 ? (j ? " · evening" : " · morning") : ""), k: "Memory " + (i+1) + " of " + ms.length});
+  }));
+  document.getElementById("mvsub").textContent = d.wd + " · Memories of the day";
+  document.getElementById("memv").hidden = false; document.body.style.overflow = "hidden"; box.scrollLeft = 0; mvInfo();
+}
+function mvInfo(){ const p = document.getElementById("mempages"), i = Math.max(0, Math.min(mvList.length - 1, Math.round(p.scrollLeft / p.clientWidth))), m = mvList[i]; if (!m) return;
+  document.getElementById("mvtitle").textContent = m.t + " · " + m.dt; document.getElementById("mvcount").textContent = m.k + " · " + (i+1) + "/" + mvList.length; }
+function closeMem(){ document.getElementById("memv").hidden = true; document.body.style.overflow = ""; document.querySelectorAll("#mempages .mpg.z").forEach(p => p.classList.remove("z")); }
+document.getElementById("mempages").addEventListener("scroll", mvInfo, {passive:true});
+document.getElementById("mvprev").addEventListener("click", () => { const p = document.getElementById("mempages"); p.scrollBy({left:-p.clientWidth, behavior:"smooth"}); });
+document.getElementById("mvnext").addEventListener("click", () => { const p = document.getElementById("mempages"); p.scrollBy({left:p.clientWidth, behavior:"smooth"}); });
+document.getElementById("mvclose").addEventListener("click", closeMem);
+document.addEventListener("click", e => {
+  const b = e.target.closest(".viz, .memory .open"); if (!b) return;
+  if (b.classList.contains("viz")) openViewer(+b.dataset.n, "walk"); else openMem(+b.dataset.n);
+});
+document.getElementById("vclose").addEventListener("click", closeViewer);
+addEventListener("message", e => { if (e.data && e.data.pwl === "close") closeViewer(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !viewer.hidden) closeViewer(); });
+
+/* ---------- photos and videos, kept on this phone ---------- */
+const mem = [];
+let idbP = null, idbOk = true;
+const idb = () => idbP || (idbP = new Promise((res, rej) => { try { const r = indexedDB.open("paris-book", 1); r.onupgradeneeded = () => r.result.createObjectStore("media", {keyPath:"id"}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+const tx = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction("media", mode), q = fn(t.objectStore("media")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+async function allMedia(){ try { return await tx("readonly", s => s.getAll()) || []; } catch (e) { idbOk = false; return mem.slice(); } }
+async function putMedia(r){ try { await tx("readwrite", s => s.put(r)); } catch (e) { idbOk = false; mem.push(r); } }
+async function delMedia(id){ try { await tx("readwrite", s => s.delete(id)); } catch (e) {} const i = mem.findIndex(m => m.id === id); if (i >= 0) mem.splice(i, 1); }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+async function shrink(file){
+  try {
+    const bm = await createImageBitmap(file, {imageOrientation:"from-image"});
+    const k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .86));
+    return b || file;
+  } catch (e) { return file; }
+}
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let curStop = null, urls = [];
+
+async function refreshBadges(){
+  const all = await allMedia(), n = {};
+  all.forEach(m => n[m.stop] = (n[m.stop] || 0) + 1);
+  document.querySelectorAll(".cam").forEach(b => { const c = n[b.dataset.k] || 0, sp = b.querySelector(".n"); b.classList.toggle("has", c > 0); sp.hidden = !c; sp.textContent = c; });
+  return all;
+}
+async function renderSheet(){
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  const box = document.getElementById("shthumbs"); box.textContent = "";
+  const list = (await allMedia()).filter(m => m.stop === curStop.k).sort((a, b) => a.ts - b.ts);
+  list.forEach(m => {
+    const u = URL.createObjectURL(m.blob); urls.push(u);
+    const d = document.createElement("div"); d.className = "th";
+    const el = document.createElement(m.kind === "video" ? "video" : "img"); el.src = u; if (m.kind === "video") { el.muted = true; el.playsInline = true; el.preload = "metadata"; } else el.alt = "";
+    d.appendChild(el);
+    if (m.kind === "video") { const v = document.createElement("span"); v.className = "vid"; v.textContent = "Video"; d.appendChild(v); }
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Delete"); x.onclick = async () => { await delMedia(m.id); await renderSheet(); refreshBadges(); updateBook(); };
+    d.appendChild(x); box.appendChild(d);
+  });
+  document.getElementById("shwarn").hidden = idbOk;
+}
+function openSheet(b){
+  const d = DAYS.find(x => x.id === b.dataset.d), s = b.dataset.i === "x" ? [0, 0, "More from " + d.wd] : d.stops[+b.dataset.i];
+  curStop = {k: b.dataset.k, d: d.id};
+  document.getElementById("shtitle").textContent = s[2];
+  document.getElementById("shsub").textContent = d.wd + " · saved on this phone for the travel book";
+  document.getElementById("sheet").hidden = false; document.body.style.overflow = "hidden";
+  document.querySelector(".sheetbox").style.setProperty("--line", d.color);
+  renderSheet();
+}
+function closeSheet(){ document.getElementById("sheet").hidden = true; document.body.style.overflow = ""; }
+async function addFiles(files){
+  for (const f of files) {
+    const kind = (f.type || "").startsWith("video") || /\.(mp4|mov|m4v|webm)$/i.test(f.name) ? "video" : "image";
+    const blob = kind === "image" ? await shrink(f) : f;
+    await putMedia({id: rid(), stop: curStop.k, day: curStop.d, kind, type: blob.type || f.type, blob, ts: Date.now()});
+  }
+  await renderSheet(); refreshBadges(); updateBook();
+}
+["inPhoto", "inVideo", "inGallery"].forEach(id => { const el = document.getElementById(id); el.addEventListener("change", async () => { const fs = [...el.files]; el.value = ""; if (fs.length) await addFiles(fs); }); });
+document.getElementById("shclose").addEventListener("click", closeSheet);
+document.getElementById("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+document.addEventListener("click", e => { const b = e.target.closest(".cam"); if (b) openSheet(b); });
+
+/* ---------- travel book ---------- */
+const daysDone = () => DAYS.filter(allDone).length;
+async function updateBook(){
+  const all = await allMedia(), nd = daysDone(), ready = nd === DAYS.length && DAYS.every(d => all.some(m => m.day === d.id));
+  document.getElementById("bookbar").style.width = (nd / DAYS.length * 100) + "%";
+  document.getElementById("bookprog").textContent = nd + " of " + DAYS.length + " days finished · " + all.length + (all.length === 1 ? " memory" : " memories") + " captured";
+  document.getElementById("bookmsg").textContent = ready ? "Every day is done. Your travel book is ready." : "Take photos and videos at the places marked with a camera. The last page, with a message, opens once every day is ticked off and has at least one photo or video.";
+  document.getElementById("bookopen").disabled = !ready;
+  document.getElementById("bookprev").hidden = ready;
+}
+const EIFFEL = '<svg viewBox="0 0 100 150" fill="none" stroke="#c9a24a" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M50 4v14M46 18h8M44 18L38 60M56 18l6 42M38 60h24M38 60L30 92M62 60l8 32M30 92h40M30 92L16 146M70 92l14 54M16 146h18M66 146h18M34 146c6-22 10-30 16-30s10 8 16 30M42 60l16 32M58 60L42 92"/></svg>';
+let bookUrls = [];
+async function openBook(){
+  const all = await allMedia(); const by = {};
+  all.forEach(m => (by[m.day] = by[m.day] || []).push(m));
+  const pages = document.getElementById("pages"); pages.textContent = ""; bookUrls.forEach(u => URL.revokeObjectURL(u)); bookUrls = [];
+  const mk = html => { const p = document.createElement("div"); p.className = "pg"; p.innerHTML = html; pages.appendChild(p); return p.firstElementChild; };
+  const first = DAYS[0].wd.replace(/^\w+ /, ""), last = DAYS[DAYS.length - 1].wd.replace(/^\w+ /, "");
+  mk('<div class="paper cover">' + EIFFEL + '<div class="k">Paris · 2026</div><h1>Our Paris</h1><p>' + esc(first) + ' to ' + esc(last) + '</p><p style="margin-top:14px;font-style:italic">' + all.length + (all.length === 1 ? ' memory' : ' memories') + ' from eight days together</p></div>');
+  DAYS.forEach(d => {
+    const items = (by[d.id] || []).sort((a, b) => a.ts - b.ts), per = 4, n = Math.max(1, Math.ceil(items.length / per));
+    for (let p = 0; p < n; p++) {
+      const el = mk('<div class="paper"><div class="plaque"><div><small></small><b></b></div></div><div class="grid"></div></div>');
+      el.querySelector("small").textContent = d.wd + (p ? " · continued" : "");
+      el.querySelector("b").textContent = d.title;
+      el.style.setProperty("--line", d.color);
+      const grid = el.querySelector(".grid");
+      const chunk = items.slice(p * per, p * per + per);
+      if (!chunk.length) { grid.remove(); const e = document.createElement("p"); e.className = "empty"; e.textContent = "No snapshots this day. It lives in memory instead."; el.appendChild(e); }
+      chunk.forEach(m => {
+        const u = URL.createObjectURL(m.blob); bookUrls.push(u);
+        const f = document.createElement("figure"); f.className = "snap"; f.style.margin = "0";
+        const media = document.createElement(m.kind === "video" ? "video" : "img"); media.src = u;
+        if (m.kind === "video") { media.controls = true; media.playsInline = true; media.preload = "metadata"; } else media.alt = "";
+        const cap = document.createElement("span"); const idx = +m.stop.slice(d.id.length + 1); cap.textContent = m.stop.endsWith("-extra") ? "Along the way" : d.stops[idx] ? d.stops[idx][2].split(" → ")[0] : "";
+        f.appendChild(media); f.appendChild(cap); grid.appendChild(f);
+      });
+    }
+  });
+  const missing = DAYS.filter(d => !allDone(d) || !(by[d.id] || []).length);
+  if (missing.length) {
+    const lk = mk('<div class="paper msg"><h2>One last page</h2><hr><div class="lk"></div></div>'), box = lk.querySelector(".lk");
+    box.style.display = "grid"; box.style.gap = "10px";
+    const p1 = document.createElement("p"); p1.textContent = "A last page, with a message for you, is waiting. It opens when every day is ticked off and has at least one photo or video.";
+    const p2 = document.createElement("p"); p2.style.fontSize = "19px"; p2.textContent = "Still missing: " + missing.map(d => d.wd.replace(/^\w+ /, "") + (allDone(d) ? " (no photo yet)" : (!(by[d.id] || []).length ? " (stops and photo)" : " (stops)"))).join(", ");
+    box.appendChild(p1); box.appendChild(p2);
+  } else {
+  const msg = mk('<div class="paper msg"><h2>Merci</h2><hr><div id="msgbody"></div><div class="sig"></div></div>');
+  const body = msg.querySelector("#msgbody"); body.style.display = "grid"; body.style.gap = "10px"; body.removeAttribute("id");
+  BOOK_MESSAGE.forEach(t => { const p = document.createElement("p"); p.textContent = t; body.appendChild(p); });
+  msg.querySelector(".sig").textContent = BOOK_SIGN;
+  }
+  document.getElementById("book").hidden = false; document.body.style.overflow = "hidden"; pages.scrollLeft = 0; pageInfo();
+}
+function pageInfo(){ const p = document.getElementById("pages"), n = p.children.length, i = Math.round(p.scrollLeft / p.clientWidth); document.getElementById("bcount").textContent = (i + 1) + " / " + n; }
+function closeBook(){ document.getElementById("book").hidden = true; document.body.style.overflow = ""; document.querySelectorAll("#pages video").forEach(v => v.pause()); }
+document.getElementById("pages").addEventListener("scroll", pageInfo, {passive:true});
+document.getElementById("bprev").addEventListener("click", () => { const p = document.getElementById("pages"); p.scrollBy({left:-p.clientWidth, behavior:"smooth"}); });
+document.getElementById("bnext").addEventListener("click", () => { const p = document.getElementById("pages"); p.scrollBy({left:p.clientWidth, behavior:"smooth"}); });
+document.getElementById("bookclose").addEventListener("click", closeBook);
+document.getElementById("bookopen").addEventListener("click", openBook);
+document.getElementById("bookprev").addEventListener("click", openBook);
+document.getElementById("bookprev").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openBook(); });
+addEventListener("keydown", e => { if (e.key === "Escape") { if (!document.getElementById("memv").hidden) closeMem(); else if (!document.getElementById("book").hidden) closeBook(); else if (!document.getElementById("sheet").hidden) closeSheet(); } });
+refreshBadges(); updateBook();
+
+const t = today();
+const td = DAYS.find(d => d.date === t.date);
+if (td && !location.hash) document.getElementById(td.id).scrollIntoView();
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+const V="paris-v1";const FILES=["index.html", "game.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "cards/chapitre_01.jpg", "cards/chapitre_02.jpg", "cards/chapitre_03.jpg", "cards/chapitre_04.jpg", "cards/chapitre_05.jpg", "cards/chapitre_05b.jpg", "cards/chapitre_06.jpg", "cards/chapitre_07.jpg", "cards/chapitre_08.jpg", "cards/chapitre_09.jpg", "cards/chapitre_10.jpg", "cards/chapitre_11.jpg", "cards/chapitre_12.jpg", "cards/chapitre_13.jpg", "cards/chapitre_14.jpg", "cards/chapitre_15.jpg", "cards/chapitre_16.jpg"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(["./"].concat(FILES))).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+ if(u.origin===location.origin){e.respondWith(caches.match(r,{ignoreSearch:true}).then(h=>h||fetch(r).then(n=>{const c=n.clone();caches.open(V).then(x=>x.put(r,c));return n}).catch(()=>caches.match("./index.html"))))}
+ else{e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>h||fetch(r).then(n=>{c.put(r,n.clone());return n}).catch(()=>h))))}});
