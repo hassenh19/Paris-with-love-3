@@ -492,7 +492,7 @@ document.addEventListener("change", e => {
 });
 
 /* embedded game: walk and memory */
-const GAME_V = "18"; /* bump when the game changes, so phones fetch the new one once and cache it */
+const GAME_V = "19"; /* bump when the game changes, so phones fetch the new one once and cache it */
 const viewer = document.getElementById("viewer"), vframe = document.getElementById("vframe");
 function openViewer(n, mode){
   const d = DAYS[n-1], url = "game.html?v="+GAME_V+"&"+mode+"="+n+"#"+mode+"="+n;
